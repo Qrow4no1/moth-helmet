@@ -1,0 +1,27 @@
+plate_width = 160 # mm (wraps around forehead) plate_height = 100 # mm (tall enough for puck lights) plate_curve = 90 # radius of curvature thickness = 3 # mm
+
+Puck light dimensions (adjust as needed)
+
+puck_diameter = 76.2 # mm (3 inches) puck_depth = 12 # mm inset (deeper seat for 3" puck lights) puck_spacing = 30 # mm between lights
+
+Antenna mount dimensions
+
+antenna_hole_dia = 8 # mm antenna_hole_depth = 15 # mm
+
+Create curved forehead plate
+
+plate = ( cq.Workplane("XY") .circle(plate_curve) .extrude(thickness) .faces(">Z") .workplane() .circle(plate_curve - thickness) .cutBlind(-plate_height) )
+
+Cut two puck light recesses
+
+x_offset = (puck_diameter + puck_spacing) / 2 for x in [-x_offset, x_offset]: plate = ( plate.faces(">Y") .workplane(centerOption="CenterOfMass") .transformed(offset=(x, 0, -plate_height/2)) .circle(puck_diameter/2) .cutBlind(-puck_depth) )
+
+Add antenna holes above lights
+
+for x in [-x_offset, x_offset]: plate = ( plate.faces(">Y") .workplane(centerOption="CenterOfMass") .transformed(offset=(x, 0, plate_height/2 - 10)) .circle(antenna_hole_dia/2) .cutBlind(-antenna_hole_depth) )
+
+Add strap arms
+
+strap_arm_length = 30 strap_hole_dia = 8 for side in [-1, 1]: plate = ( plate.faces(">X") .workplane(centerOption="CenterOfMass") .transformed(offset=(0, side*plate_width/2, -plate_height/4)) .rect(10, strap_arm_length) .extrude(5) .faces(">Y") .workplane(centerOption="CenterOfMass") .hole(strap_hole_dia) )
+
+show_object(plate)
